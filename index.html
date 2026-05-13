@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Vitoria - Reconhecimento IA</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .main-card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        #webcam-container canvas {
+            border-radius: 10px;
+            max-width: 100%;
+            height: auto !important;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .progress {
+            height: 25px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+        }
+        .label-text {
+            font-weight: 600;
+            margin-bottom: 5px;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            
+            <div class="card main-card p-4">
+                <h1 class="mb-4 text-primary">Site Vitoria</h1>
+                <p class="text-muted">Clique no botão abaixo para iniciar a classificação em tempo real.</p>
+
+                <div class="d-grid gap-2 col-6 mx-auto mb-4">
+                    <button class="btn btn-primary btn-lg shadow-sm" type="button" onclick="init()">
+                        <i class="bi bi-camera-video-fill"></i> Iniciar Câmera
+                    </button>
+                </div>
+
+                <div class="row">
+                    <div class="col-lg-6 mb-4">
+                        <h5 class="mb-3">Visualização</h5>
+                        <div id="webcam-container"></div>
+                    </div>
+
+                    <div class="col-lg-6 text-start">
+                        <h5 class="mb-3 text-center">Resultados</h5>
+                        <div id="label-container">
+                            </div>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="mt-5 text-muted">
+                <small>Desenvolvido com Teachable Machine & TensorFlow.js</small>
+            </footer>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+<script type="text/javascript">
+    const URL = "https://teachablemachine.withgoogle.com/models/zCG-lmu0q/";
+    let model, webcam, labelContainer, maxPredictions;
+
+    async function init() {
+        const modelURL = URL + "model.json";
+        const metadataURL = URL + "metadata.json";
+
+        // Carrega o modelo
+        model = await tmImage.load(modelURL, metadataURL);
+        maxPredictions = model.getTotalClasses();
+
+        // Configuração da Webcam
+        const flip = true;
+        webcam = new tmImage.Webcam(300, 300, flip); // Aumentado para melhor visualização
+        await webcam.setup();
+        await webcam.play();
+        window.requestAnimationFrame(loop);
+
+        // Adiciona ao DOM
+        const container = document.getElementById("webcam-container");
+        container.innerHTML = ""; // Limpa aviso inicial se houver
+        container.appendChild(webcam.canvas);
+
+        labelContainer = document.getElementById("label-container");
+        labelContainer.innerHTML = ""; // Limpa container
+        
+        // Cria a estrutura de barras de progresso para cada classe
+        for (let i = 0; i < maxPredictions; i++) {
+            const wrapper = document.createElement("div");
+            wrapper.className = "mb-3";
+            wrapper.innerHTML = `
+                <span class="label-text" id="text-${i}">Carregando...</span>
+                <div class="progress">
+                    <div id="bar-${i}" class="progress-bar progress-bar-striped progress-bar-animated bg-success" 
+                         role="progressbar" style="width: 0%">0%</div>
+                </div>
+            `;
+            labelContainer.appendChild(wrapper);
+        }
+    }
+
+    async function loop() {
+        webcam.update();
+        await predict();
+        window.requestAnimationFrame(loop);
+    }
+
+    async function predict() {
+        const prediction = await model.predict(webcam.canvas);
+        for (let i = 0; i < maxPredictions; i++) {
+            const className = prediction[i].className;
+            const probability = (prediction[i].probability * 100).toFixed(0);
+            
+            // Atualiza o texto da classe
+            document.getElementById(`text-${i}`).innerText = className;
+            
+            // Atualiza a barra de progresso
+            const bar = document.getElementById(`bar-${i}`);
+            bar.style.width = data.probability + "%"; // Correção lógica abaixo
+            bar.style.width = `${probability}%`;
+            bar.innerText = `${probability}%`;
+
+            // Muda a cor baseado na confiança (opcional)
+            if (probability > 80) {
+                bar.className = "progress-bar bg-success progress-bar-striped progress-bar-animated";
+            } else if (probability > 40) {
+                bar.className = "progress-bar bg-warning progress-bar-striped progress-bar-animated";
+            } else {
+                bar.className = "progress-bar bg-danger";
+            }
+        }
+    }
+</script>
+
+</body>
+</html>, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    
+</body>
+</html>
